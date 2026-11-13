@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: dictymus 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-22 18:13+0200\n"
+"POT-Creation-Date: 2026-11-13 19:42+0100\n"
 "PO-Revision-Date: 2026-08-14 21:32+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -145,6 +145,7 @@ msgid "&Remove"
 msgstr "Ve&rwijderen"
 
 #. TRANSLATORS: Label of the button closing the Licenses dialog
+#. TRANSLATORS: Button that closes a window showing text
 msgid "Close"
 msgstr "Sluiten"
 
@@ -356,10 +357,13 @@ msgid "Settings file is invalid ({}): {}"
 msgstr "Instellingenbestand is ongeldig ({}): {}"
 
 msgid "Current version is not a valid semver."
-msgstr "De huidige versie is geen geldig semver-versienummer."
+msgstr "Huidige versie is geen geldige semver."
+
+msgid "No release has a valid semver tag."
+msgstr "Geen release heeft een geldige semver-tag."
 
 msgid "Latest release tag is not a valid semver."
-msgstr "De tag van de nieuwste release is geen geldig semver-versienummer."
+msgstr "Tag van de laatste release is geen geldige semver."
 
 msgid "Invalid public key"
 msgstr "Ongeldige openbare sleutel"
@@ -371,10 +375,10 @@ msgid "Invalid signature"
 msgstr "Ongeldige handtekening"
 
 msgid "Failed to create private download directory"
-msgstr "Privédownloadmap aanmaken mislukt"
+msgstr "Afgeschermde downloadmap maken mislukt"
 
 msgid "Failed to create file"
-msgstr "Bestand aanmaken mislukt"
+msgstr "Bestand maken mislukt"
 
 msgid "Failed to write file"
 msgstr "Bestand schrijven mislukt"
@@ -383,7 +387,7 @@ msgid "Failed to read file for verification"
 msgstr "Bestand lezen voor verificatie mislukt"
 
 msgid "Signature verification failed"
-msgstr "Verificatie van handtekening mislukt"
+msgstr "Handtekeningverificatie mislukt"
 
 msgid "Failed to rename verified file"
 msgstr "Geverifieerd bestand hernoemen mislukt"
@@ -392,10 +396,10 @@ msgid "Failed to parse release JSON"
 msgstr "Release-JSON verwerken mislukt"
 
 msgid "Latest release does not include downloadable assets."
-msgstr "De nieuwste release bevat geen downloadbare bestanden."
+msgstr "Laatste release bevat geen downloadbare bestanden."
 
 msgid "Update is available but no matching download asset or signature was found."
-msgstr "Er is een update beschikbaar, maar er is geen passend downloadbestand of passende handtekening gevonden."
+msgstr "Update is beschikbaar, maar het downloadbestand of de handtekening ervoor is niet gevonden."
 
 msgid "Not running from an AppImage; cannot self-update."
 msgstr "Draait niet vanuit een AppImage; zichzelf bijwerken is niet mogelijk."
@@ -404,13 +408,13 @@ msgid "Failed to determine exe path"
 msgstr "Exe-pad bepalen mislukt"
 
 msgid "Failed to get exe directory"
-msgstr "Ophalen van exe-map mislukt"
+msgstr "Exe-map bepalen mislukt"
 
 msgid "Could not determine a cache directory: neither XDG_CACHE_HOME nor HOME is set"
-msgstr "Er kon geen cachemap worden bepaald: XDG_CACHE_HOME en HOME zijn geen van beide ingesteld"
+msgstr "Kan geen cachemap bepalen: XDG_CACHE_HOME en HOME zijn geen van beide ingesteld"
 
 msgid "Failed to create cache directory"
-msgstr "Cachemap aanmaken mislukt"
+msgstr "Cachemap maken mislukt"
 
 msgid "Failed to get current exe path"
 msgstr "Ophalen van huidig exe-pad mislukt"
@@ -470,7 +474,7 @@ msgid "The update has been downloaded and its disk image opened. Quit %s and dra
 msgstr "De update is gedownload en de schijfkopie is geopend. Sluit %s af en sleep de nieuwe versie naar Programma's om de installatie te voltooien."
 
 msgid "Invalid application metadata"
-msgstr "Ongeldige metagegevens van applicatie"
+msgstr "Ongeldige metadata van applicatie"
 
 msgid "The disk image must contain exactly one matching application."
 msgstr "De schijfkopie moet precies één overeenkomende applicatie bevatten."
@@ -548,10 +552,10 @@ msgid "Security Error"
 msgstr "Veiligheidsfout"
 
 msgid "The update server returned HTTP error %s."
-msgstr "De updateserver antwoordde met HTTP-fout %s."
+msgstr "De updateserver heeft HTTP-fout %s teruggestuurd."
 
 msgid "Could not reach the update server: %s"
-msgstr "De updateserver kon niet worden bereikt: %s"
+msgstr "Kan de updateserver niet bereiken: %s"
 
 #. TRANSLATORS: Duration segment for hours (for example, "1 hour" or "5 hours"). The %d placeholder is replaced with the count.
 msgid "%d hour"

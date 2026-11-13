@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: dictymus 0.5.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-22 18:13+0200\n"
+"POT-Creation-Date: 2026-11-13 19:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -148,6 +148,7 @@ msgid "&Remove"
 msgstr ""
 
 #. TRANSLATORS: Label of the button closing the Licenses dialog
+#. TRANSLATORS: Button that closes a window showing text
 msgid "Close"
 msgstr ""
 
@@ -359,6 +360,9 @@ msgid "Settings file is invalid ({}): {}"
 msgstr ""
 
 msgid "Current version is not a valid semver."
+msgstr ""
+
+msgid "No release has a valid semver tag."
 msgstr ""
 
 msgid "Latest release tag is not a valid semver."

@@ -1,11 +1,11 @@
 use std::sync::{Mutex, OnceLock};
 
 pub use patois::LanguageInfo;
-use patois::ui::WxTranslationManager;
+use patois::wx::WxTranslationManager;
 
 use crate::WxStdCatalogLoader;
 
-/// Thin app-side wrapper around `patois::ui::WxTranslationManager`: owns the
+/// Thin app-side wrapper around `patois::wx::WxTranslationManager`: owns the
 /// singleton lifecycle and the dictymus-specific logging around it.
 pub struct TranslationManager {
 	inner: WxTranslationManager,

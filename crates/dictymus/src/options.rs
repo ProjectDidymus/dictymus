@@ -30,7 +30,7 @@ pub fn show_options(
 	language_combo.append(&t("System default"));
 	let mut language_codes = vec![String::new()];
 	let languages = TranslationManager::instance().lock().unwrap().available_languages();
-	language_codes.extend(patois::ui::populate_language_choice(&language_combo, &languages));
+	language_codes.extend(patois::wx::populate_language_choice(&language_combo, &languages));
 	#[cfg(target_os = "macos")]
 	language_combo
 		.set_accessibility_label(language_label_text.replace('&', "").trim_end_matches(':').trim());
@@ -134,7 +134,7 @@ pub fn show_options(
 		return;
 	}
 
-	let new_language = patois::ui::resolve_language_choice(&language_combo, &language_codes)
+	let new_language = patois::wx::resolve_language_choice(&language_combo, &language_codes)
 		.unwrap_or_else(|| current_language.clone());
 	let language_changed = new_language != current_language;
 	let hebrew_braille = hebrew_braille_check.is_checked();

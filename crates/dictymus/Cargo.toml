@@ -15,15 +15,15 @@ path = "src/main.rs"
 dictymus-container = { path = "../dictymus-container" }
 dictymus-core = { path = "../dictymus-core" }
 dunce = "1.0"
-patois = { workspace = true, features = ["ui"] }
-wxdragon = { version = "0.9.23", default-features = false, features = ["webview"] }
+patois = { workspace = true, features = ["wx"] }
+wxdragon = { version = "0.9.24", default-features = false, features = ["webview"] }
 tracing = { workspace = true }
 tracing-subscriber = { workspace = true }
 tracing-appender = { workspace = true }
 live-region = "0.3.3"
 
 [target.'cfg(any(target_os = "windows", target_os = "macos"))'.dependencies]
-ship-shape = "0.5.0"
+ship-shape = "0.6.0"
 
 [target.'cfg(target_os = "macos")'.dependencies]
 objc = "0.2.7"
@@ -40,7 +40,7 @@ windows = { version = "0.62", features = [
 
 [build-dependencies]
 patois-build = { workspace = true }
-shipfitter = { version = "0.2.3", features = ["docs", "windows-resources"] }
+shipfitter = { version = "0.2.5", features = ["docs", "windows-resources"] }
 
 [target.'cfg(target_os = "windows")'.dev-dependencies]
 windows = { version = "0.62", features = [
