@@ -1,7 +1,7 @@
 use std::sync::OnceLock;
 
 use icu_properties::{CodePointMapData, props::Script};
-use louis::{Direction, Translator};
+use louis::{BrailleEncoding, Direction, Translator};
 
 use crate::normalize::SearchKey;
 
@@ -15,17 +15,14 @@ struct BrailleLanguage {
 }
 
 static HEBREW_TABLES: &[(&str, &str)] = &[
-	("hbo-ihbc-rules.uti", include_str!("../assets/braille-tables/he/hbo-ihbc-rules.uti")),
-	("hbo-common-rules.uti", include_str!("../assets/braille-tables/he/hbo-common-rules.uti")),
-	(
-		"he-common-consonants.uti",
-		include_str!("../assets/braille-tables/he/he-common-consonants.uti"),
-	),
+	("hbo-ihbc-rules.uti", include_str!("../assets/braille-tables/hbo-ihbc-rules.uti")),
+	("hbo-common-rules.uti", include_str!("../assets/braille-tables/hbo-common-rules.uti")),
+	("he-common-consonants.uti", include_str!("../assets/braille-tables/he-common-consonants.uti")),
 	(
 		"he-common-vowels-ihbc.uti",
-		include_str!("../assets/braille-tables/he/he-common-vowels-ihbc.uti"),
+		include_str!("../assets/braille-tables/he-common-vowels-ihbc.uti"),
 	),
-	("spaces.uti", include_str!("../assets/braille-tables/he/spaces.uti")),
+	("spaces.uti", include_str!("../assets/braille-tables/spaces.uti")),
 ];
 
 static LANGUAGES: [BrailleLanguage; 1] = [BrailleLanguage {
@@ -37,9 +34,8 @@ static LANGUAGES: [BrailleLanguage; 1] = [BrailleLanguage {
 	back_translator: OnceLock::new(),
 }];
 
-/// Dots 1–6 of each Unicode braille cell, indexed by its low six bits, as the
-/// lowercased Braille ASCII (BRF) character set.
-static BRF_LOWER: &[u8; 64] = b" a1b'k2l@cif/msp\"e3h9o6r^djg>ntq,*5<-u8v.%[$+x!&;:4\\0z7(_?w]#y)=";
+/// The Braille ASCII (BRF) display table, with uppercase letters.
+static BRF_TABLE: &str = include_str!("../assets/braille-tables/en-us-brf.dis");
 
 /// Whether ASCII braille conversion is available for the given language code.
 pub fn supported(language: &str) -> bool {
@@ -126,26 +122,17 @@ pub fn braille_html(html: &str, language: &str) -> String {
 /// The search key of an ASCII braille query: the cells are back-translated
 /// to script text and keyed like a typed query. A trailing dagesh cell (the
 /// IHBC writes it before its letter) is left out, and the shin dot is not a
-/// constraint; the sin dot is. Unregistered languages and untranslatable
-/// input key the text as typed.
+/// constraint; the sin dot is. Languages without a back-translator key the
+/// text as typed.
 pub fn search_key(ascii: &str, language: &str) -> SearchKey {
 	let Some(translator) = registration(language).and_then(|lang| lang.back_translator()) else {
 		return SearchKey::new(ascii);
 	};
 	let cells = ascii.strip_suffix('"').unwrap_or(ascii);
-	// Hiriq-yod and tsere-yod cells become vowel cell + yod cell; an alef
-	// cell is appended for the translation and stripped off again.
-	let cells = cells.replace('9', "ij").replace('#', "/j") + "a";
-	match translator.translate(&unicode_braille_from_ascii(&cells)) {
-		Ok(text) => {
-			let text = text.strip_suffix('א').unwrap_or(&text);
-			SearchKey::new(&text.replace('\u{05C1}', ""))
-		}
-		Err(error) => {
-			tracing::warn!(%error, "braille back-translation failed");
-			SearchKey::new(ascii)
-		}
-	}
+	// A tsere-yod cell becomes a tsere cell and a yod cell.
+	let cells = cells.replace('#', "/j");
+	let text = translator.translate(&cells.to_ascii_uppercase());
+	SearchKey::new(&text.replace('\u{05C1}', ""))
 }
 
 fn registration(language: &str) -> Option<&'static BrailleLanguage> {
@@ -163,7 +150,11 @@ impl BrailleLanguage {
 
 	fn load(&self, direction: Direction) -> Option<Translator> {
 		let source = flatten_table(self.tables, self.entry_table)?;
-		match Translator::from_table_source(&source, direction) {
+		let translator = BrailleEncoding::from_table_source(BRF_TABLE).and_then(|encoding| {
+			Translator::from_table_source(&source, direction)
+				.map(|translator| translator.with_braille_encoding(&encoding))
+		});
+		match translator {
 			Ok(translator) => Some(translator),
 			Err(error) => {
 				tracing::warn!(language = self.language, %error, "braille table failed to load");
@@ -193,35 +184,8 @@ fn flush_run(translator: &Translator, run: &mut String, out: &mut String) {
 	if run.is_empty() {
 		return;
 	}
-	match translator.translate(run) {
-		Ok(cells) => out.push_str(&ascii_from_unicode_braille(&cells)),
-		Err(error) => {
-			tracing::warn!(%error, "braille translation failed");
-			out.push_str(run);
-		}
-	}
+	out.push_str(&translator.translate(run).to_ascii_lowercase());
 	run.clear();
-}
-
-fn ascii_from_unicode_braille(cells: &str) -> String {
-	cells
-		.chars()
-		.map(|cell| match u32::from(cell).checked_sub(0x2800) {
-			// Dots 7 and 8 have no Braille ASCII form; mask them off.
-			Some(dots) if dots <= 0xFF => char::from(BRF_LOWER[(dots & 0x3F) as usize]),
-			_ => cell,
-		})
-		.collect()
-}
-
-fn unicode_braille_from_ascii(cells: &str) -> String {
-	cells
-		.chars()
-		.map(|cell| match BRF_LOWER.iter().position(|&brf| char::from(brf) == cell) {
-			Some(dots) => char::from_u32(0x2800 + dots as u32).expect("braille block"),
-			None => cell,
-		})
-		.collect()
 }
 
 fn flush_text_node(text: &mut String, language: &str, out: &mut String) {

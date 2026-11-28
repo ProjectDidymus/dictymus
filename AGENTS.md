@@ -90,13 +90,13 @@ Releasing:
   `[`/`]` are two code points; plain `o` is qamats, Shift+o holam
 - `braille.rs` — per-language ASCII braille: embedded liblouis IHBC tables
   (`assets/braille-tables/`, include-flattened into `louis-rs`'s
-  `from_table_source`, forward and backward translators), Unicode-braille↔
-  lowercase-BRF mapping, `to_ascii_braille()` / `braille_html()`
+  `from_table_source`, forward and backward translators), liblouis's
+  `en-us-brf.dis` as their braille encoding (output lowercased, queries
+  uppercased), `to_ascii_braille()` / `braille_html()`
   (HTML-escaping text-node transform) / `search_key()` (back-translates an
   ASCII braille query into a `SearchKey`; drops a trailing dagesh cell,
-  expands the hiriq-yod/tsere-yod cells itself, translates with a sentinel
-  alef so the final-form rules leave the last letter alone, and strips the
-  shin dot since the shin cell is ambiguous)
+  expands the tsere-yod cell itself, and strips the shin dot since the shin
+  cell is ambiguous)
 - `config.rs` — `AppConfig` (open dictionary paths, update settings, braille
   languages, persisted via TOML in OS app-data dir) + `UpdateChannel`
 - `history.rs` — `History`: capped, most-recent-first list of visited word

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: dictymus 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-13 19:42+0100\n"
+"POT-Creation-Date: 2026-11-28 18:13+0100\n"
 "PO-Revision-Date: 2026-08-14 21:32+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -61,8 +61,8 @@ msgid "Dictymus - Error"
 msgstr "Dictymus - Fout"
 
 #. TRANSLATORS: Third-party license notice in the About dialog; the source code links follow on the next lines
-msgid "The ASCII braille view uses the louis-rs braille translator and Hebrew braille tables from liblouis, both licensed under the GNU Lesser General Public License, version 2.1 or later. Their source code is available at:"
-msgstr "De HeBraille-weergave gebruikt de braillevertaler louis-rs en Hebreeuwse brailletabellen van liblouis, beide gelicentieerd onder de GNU Lesser General Public License, versie 2.1 of later. De broncode is beschikbaar op:"
+msgid "The ASCII braille view uses the louis-rs braille translator and braille tables from liblouis, both licensed under the GNU Lesser General Public License, version 2.1 or later. Their source code is available at:"
+msgstr "De HeBraille-weergave gebruikt de braillevertaler louis-rs en brailletabellen van liblouis, beide gelicentieerd onder de GNU Lesser General Public License, versie 2.1 of later. De broncode is beschikbaar op:"
 
 #. TRANSLATORS: One-line app description in the About dialog
 msgid "An accessible dictionary for biblical languages"
@@ -685,3 +685,15 @@ msgstr "Geen"
 #. TRANSLATORS: A shortcut in the Customize Keyboard Shortcuts list whose key is not on the keyboard layout in use, so it cannot be pressed. The {} placeholder is replaced with the shortcut, for example "Ctrl+;".
 msgid "{} (not on this keyboard layout)"
 msgstr "{} (niet op deze toetsenbordindeling)"
+
+msgid "&Show/Hide"
+msgstr "&Tonen/verbergen"
+
+msgid "Show or hide the window"
+msgstr "Venster tonen of verbergen"
+
+msgid "E&xit"
+msgstr "&Afsluiten"
+
+msgid "Close the app"
+msgstr "Applicatie sluiten"
