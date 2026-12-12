@@ -1,6 +1,6 @@
 # Source: https://nicolasiensen.github.io/2022-07-23-automating-dependency-updates-with-dependabot-github-auto-merge-and-github-actions/
 name: Dependabot auto-merge
-on: pull_request_target
+on: pull_request
 
 permissions:
   pull-requests: write
