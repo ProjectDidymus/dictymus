@@ -54,7 +54,7 @@ windows-core = "=0.101.0"
 
 [dev-dependencies]
 tempfile = "3"
-uiautomation = "0.25.3"
+uiautomation = "0.26.0"
 
 [package.metadata.release]
 # cargo-release accepts a single hook command; cmd /c chains the checks.
