@@ -3193,7 +3193,7 @@ dependencies = [
 [[package]]
 name = "wordsmith"
 version = "0.1.0"
-source = "git+https://github.com/LeonarddeR/wordsmith?branch=dictymus#5d371384d7dea4f0bdb2039ca949745fa529563c"
+source = "git+https://github.com/LeonarddeR/wordsmith?branch=dictymus#dc2d819b289329b7c3ca2a1143528103c8cad359"
 dependencies = [
  "accesskit",
  "accesskit_windows",

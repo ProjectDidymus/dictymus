@@ -25,7 +25,7 @@ pub fn build(parent: &Panel, font: &Font) -> (ComboBox, SearchText) {
 	#[cfg(target_os = "windows")]
 	let field = TextBox::in_combo_box(&combo);
 	#[cfg(target_os = "windows")]
-	field.set_code_points(true);
+	field.set_code_point_navigation(true);
 	#[cfg(not(target_os = "windows"))]
 	let field = combo;
 	(combo, SearchText { field })
