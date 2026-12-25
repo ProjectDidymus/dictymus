@@ -1,3 +1,4 @@
+use crate::search_text::{self, SearchText};
 use dictymus_core::braille;
 use dictymus_core::config::AppConfig;
 use dictymus_core::dictionary::DictHandle;
@@ -18,6 +19,7 @@ pub struct BrailleCache {
 pub struct DictionaryTab {
 	pub panel: Panel,
 	pub search: ComboBox,
+	pub search_text: SearchText,
 	pub list: ListCtrl,
 	pub article: WebView,
 	pub dict: Rc<DictHandle>,
@@ -126,7 +128,7 @@ impl TabManager {
 
 	pub fn build_tab_panel(&self, dict: Rc<DictHandle>) -> Rc<DictionaryTab> {
 		let language = dict.language();
-		let (panel, search, list, article) = self.build_layout();
+		let (panel, (search, search_text), list, article) = self.build_layout();
 		// Screen readers announce a page (not a bare "panel") on Ctrl+Tab.
 		panel.set_accessibility_label(dict.title());
 		#[cfg(target_os = "windows")]
@@ -135,6 +137,7 @@ impl TabManager {
 		let rc = Rc::new(DictionaryTab {
 			panel,
 			search,
+			search_text,
 			list,
 			article,
 			dict,
@@ -156,15 +159,12 @@ impl TabManager {
 	}
 
 	/// Create the tab's widgets and sizers.
-	fn build_layout(&self) -> (Panel, ComboBox, ListCtrl, WebView) {
+	fn build_layout(&self) -> (Panel, (ComboBox, SearchText), ListCtrl, WebView) {
 		let panel = Panel::builder(&self.notebook).build();
 
 		// TRANSLATORS: Label of the search field
 		let search_label = StaticText::builder(&panel).with_label(&t("Search")).build();
-		let search = ComboBox::builder(&panel)
-			.with_style(ComboBoxStyle::Default | ComboBoxStyle::ProcessEnter)
-			.build();
-		search.set_font(&self.base_font);
+		let (search, search_text) = search_text::build(&panel, &self.base_font);
 
 		let splitter = SplitterWindow::builder(&panel).build();
 
@@ -227,7 +227,7 @@ impl TabManager {
 		sizer.add(&splitter, 1, SizerFlag::Expand | SizerFlag::All, 0);
 		panel.set_sizer(sizer, true);
 
-		(panel, search, list, article)
+		(panel, (search, search_text), list, article)
 	}
 
 	// All callbacks capture Weak: TabManager::tabs is the single strong

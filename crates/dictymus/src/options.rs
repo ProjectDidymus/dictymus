@@ -197,7 +197,7 @@ fn apply_braille_to_tabs(config: &Rc<RefCell<AppConfig>>, tabs: &Rc<RefCell<TabM
 		let was = tab.braille.get();
 		tab.apply_braille(&languages);
 		if tab.braille.get() != was {
-			tab.search.change_value("");
+			tab.search_text.change_value("");
 			*tab.filtered.borrow_mut() = (0..tab.dict.word_count()).collect();
 			crate::lemma_list::repopulate(tab);
 			crate::search_history::sync_items(tab);

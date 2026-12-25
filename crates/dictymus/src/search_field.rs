@@ -5,7 +5,6 @@ use dictymus_core::normalize::SearchKey;
 use dictymus_core::transliterate::transliterate;
 use patois::nt;
 use std::rc::Rc;
-use wxdragon::prelude::*;
 
 pub fn wire(tab: &Rc<DictionaryTab>) {
 	let lang = tab.language;
@@ -14,20 +13,9 @@ pub fn wire(tab: &Rc<DictionaryTab>) {
 	// the field takes ASCII braille directly, so the mapping is skipped.
 	if lang == "he" || lang == "grc" {
 		let tab_for_char = Rc::downgrade(tab);
-		tab.search.on_char(move |event| {
-			let Some(tab) = tab_for_char.upgrade() else {
-				event.skip(true);
-				return;
-			};
-			if !tab.braille.get()
-				&& let WindowEventData::Keyboard(kbd) = &event
-				&& let Some(text) = logos_text(kbd.get_unicode_key(), kbd.alt_down(), lang)
-			{
-				tab.search.write_text(text);
-				kbd.event.skip(false);
-				return;
-			}
-			event.skip(true);
+		tab.search_text.on_char(move |unicode_key, alt_down| {
+			let tab = tab_for_char.upgrade()?;
+			if tab.braille.get() { None } else { logos_text(unicode_key, alt_down, lang) }
 		});
 	}
 
@@ -37,13 +25,13 @@ pub fn wire(tab: &Rc<DictionaryTab>) {
 	// display form.
 	// Weak capture: bail if the tab is being closed (see TabManager::close_tab).
 	let tab_for_text = Rc::downgrade(tab);
-	tab.search.on_text_updated(move |_event| {
+	tab.search_text.on_text_changed(move || {
 		let Some(tab) = tab_for_text.upgrade() else { return };
 		let exact = tab
 			.search
 			.get_selection()
 			.and_then(|i| tab.history.borrow().entries().get(i as usize).copied())
-			.filter(|&idx| tab.display_word(idx) == tab.search.get_value());
+			.filter(|&idx| tab.display_word(idx) == tab.search_text.value());
 		if apply_filter(&tab, exact) {
 			let count = tab.result_count.get();
 			// TRANSLATORS: Announced after a search; the placeholder is the number of matching entries
@@ -53,8 +41,7 @@ pub fn wire(tab: &Rc<DictionaryTab>) {
 	});
 
 	let tab_for_enter = Rc::downgrade(tab);
-	tab.search.on_enter_pressed(move |event| {
-		event.event.skip(false);
+	tab.search_text.on_enter(move || {
 		let Some(tab) = tab_for_enter.upgrade() else { return };
 		crate::search_history::commit(&tab);
 	});
@@ -81,7 +68,7 @@ fn logos_text(unicode_key: Option<i32>, alt_down: bool, lang: &str) -> Option<&'
 /// row of `exact` is selected when it survives the filter, else the first
 /// row. Returns whether the result count changed.
 pub fn apply_filter(tab: &DictionaryTab, exact: Option<usize>) -> bool {
-	let text = tab.search.get_value();
+	let text = tab.search_text.value();
 	let query = if tab.braille.get() {
 		braille::search_key(&text, tab.language)
 	} else {

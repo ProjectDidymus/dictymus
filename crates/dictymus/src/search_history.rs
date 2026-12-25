@@ -28,6 +28,8 @@ pub fn commit(tab: &DictionaryTab) {
 	}
 	let Some(idx) = tab.current.get() else { return };
 	push(tab, idx);
+	// With the text already in place, selecting its item changes nothing.
+	tab.search_text.change_value(&tab.display_word(idx));
 	tab.search.set_selection(0);
 	crate::search_field::apply_filter(tab, Some(idx));
 }

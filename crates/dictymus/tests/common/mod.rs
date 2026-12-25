@@ -13,6 +13,7 @@ use uiautomation::UIAutomation;
 use uiautomation::controls::ControlType;
 use uiautomation::core::UIElement;
 use uiautomation::inputs::Keyboard;
+use uiautomation::types::TextUnit;
 use windows::Win32::System::Com::{
 	CLSCTX_INPROC_SERVER, COINIT_MULTITHREADED, CoCreateInstance, CoInitializeEx,
 };
@@ -23,7 +24,8 @@ use windows::Win32::UI::Accessibility::{
 };
 use windows::Win32::UI::Input::KeyboardAndMouse::{
 	INPUT, INPUT_0, INPUT_KEYBOARD, KEYBD_EVENT_FLAGS, KEYBDINPUT, KEYEVENTF_EXTENDEDKEY,
-	KEYEVENTF_KEYUP, MAPVK_VK_TO_VSC, MapVirtualKeyW, SendInput, VIRTUAL_KEY, VK_DOWN, VK_UP,
+	KEYEVENTF_KEYUP, MAPVK_VK_TO_VSC, MapVirtualKeyW, SendInput, VIRTUAL_KEY, VK_DELETE, VK_DOWN,
+	VK_LEFT, VK_UP,
 };
 use windows::core::{BSTR, Ref, implement};
 
@@ -102,13 +104,20 @@ fn automation() -> UIAutomation {
 }
 
 /// The app's focused element type and name, or None while another process
-/// has focus or the window is not up yet.
+/// has focus or the window is not up yet. An element without a name goes by
+/// that of its parent.
 pub fn focused(pid: u32) -> Option<(ControlType, String)> {
-	let el = automation().get_focused_element().ok()?;
+	let automation = automation();
+	let el = automation.get_focused_element().ok()?;
 	if el.get_process_id().ok()? != pid {
 		return None;
 	}
-	Some((el.get_control_type().ok()?, el.get_name().ok()?))
+	let mut name = el.get_name().ok()?;
+	if name.is_empty() {
+		let parent = automation.get_raw_view_walker().ok()?.get_parent(&el).ok()?;
+		name = parent.get_name().ok()?;
+	}
+	Some((el.get_control_type().ok()?, name))
 }
 
 pub fn is_search_field(control_type: ControlType, name: &str) -> bool {
@@ -186,6 +195,27 @@ pub fn wait_for_value(element: &UIElement, expected: &str) {
 			return;
 		}
 		assert!(Instant::now() < deadline, "value stayed at {current:?}, expected {expected:?}");
+		std::thread::sleep(Duration::from_millis(250));
+	}
+}
+
+/// Poll the character at the element's caret until it reads `expected`;
+/// panics on timeout.
+pub fn wait_for_character(element: &UIElement, expected: &str) {
+	let pattern: uiautomation::patterns::UITextPattern =
+		element.get_pattern().expect("TextPattern");
+	let deadline = Instant::now() + Duration::from_secs(10);
+	loop {
+		let caret = pattern.get_selection().expect("selection").remove(0);
+		caret.expand_to_enclosing_unit(TextUnit::Character).expect("expand to a character");
+		let current = caret.get_text(-1).expect("character");
+		if current == expected {
+			return;
+		}
+		assert!(
+			Instant::now() < deadline,
+			"character stayed at {current:?}, expected {expected:?}"
+		);
 		std::thread::sleep(Duration::from_millis(250));
 	}
 }
@@ -330,8 +360,15 @@ pub fn arrow_up() {
 	press(VK_UP);
 }
 
-/// Press and release an arrow key as the extended key with its real scan
-/// code.
+pub fn arrow_left() {
+	press(VK_LEFT);
+}
+
+pub fn delete() {
+	press(VK_DELETE);
+}
+
+/// Press and release an extended key with its real scan code.
 fn press(key: VIRTUAL_KEY) {
 	let inputs = [key_input(key, KEYBD_EVENT_FLAGS(0)), key_input(key, KEYEVENTF_KEYUP)];
 	let sent = unsafe { SendInput(&inputs, std::mem::size_of::<INPUT>() as i32) };

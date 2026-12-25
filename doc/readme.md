@@ -110,6 +110,8 @@ If the dictionary has no such entry, your screen reader says "Not found" and the
 In a Hebrew dictionary, the search field turns what you type into Hebrew, following the Logos Biblical Hebrew
 keyboard layout.
 Type a letter first and then its points.
+On Windows, Left and Right in the search field stop at each point by itself, so you can read it, delete it or type
+another one in its place.
 Shift with a letter types a final form or a long vowel; Shift with a letter that has no Shift meaning types the same
 as the letter alone.
 Keep Caps Lock off: with Caps Lock on, letters type their Shift meaning.

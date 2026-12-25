@@ -37,6 +37,7 @@ windows = { version = "0.101", features = [
     "Win32_System_Pipes",
     "Win32_UI_WindowsAndMessaging",
 ] }
+wordsmith = { git = "https://github.com/LeonarddeR/wordsmith", branch = "dictymus", default-features = false, features = ["code-points"] }
 
 [build-dependencies]
 patois-build = { workspace = true }

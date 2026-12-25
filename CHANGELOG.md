@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Errors while checking for or installing an update are shown in the language of the interface.
   Before, their details were in English
+- On Windows, Left and Right in the search field stop at every Hebrew vowel point and dagesh.
+  Your screen reader reads each one by itself, and you can replace one without retyping the word.
+  Before, the arrow keys skipped them along with their letter
 
 ### Fixed
 

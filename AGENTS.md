@@ -36,7 +36,7 @@ Tests:
   (drive the real GUI via the `uiautomation` crate; need an interactive
   desktop; run in CI; shared harness in `tests/common/`: type into the search
   field with `type_query` (ASCII, transliterated by the app) after
-  `wait_for_search_focus`, arrows via `arrow_down`/`arrow_up`, row counts
+  `wait_for_search_focus`, arrows via `arrow_down`/`arrow_up`/`arrow_left`, row counts
   via `wait_for_item_count`; UIA `set_value` and the crate's `{down}` do not
   reach the combo box; one test per file, since each launches the app and
   takes the foreground)
@@ -111,9 +111,14 @@ Releasing:
   `macos.rs` (lays out `Dictymus.app`), `translations.rs` (`po/*.po` → `.mo`)
 - `app.rs` — `App` struct, startup (CLI arg / reopen config), menu wiring
 - `menu.rs` — menu IDs + `create_menu_bar()`
-- `tabs.rs` — `TabManager` + `DictionaryTab` (panel, search `ComboBox`, list,
-  article WebView; `display_word()` for the lemma as shown, `current` = the
-  rendered article's word index)
+- `tabs.rs` — `TabManager` + `DictionaryTab` (panel, search `ComboBox` and its
+  `SearchText`, list, article WebView; `display_word()` for the lemma as
+  shown, `current` = the rendered article's word index)
+- `search_text.rs` — `SearchText`, the text of the search field: on Windows a
+  `wordsmith` `TextBox` (git fork, `code-points` feature) inside a read-only
+  `ComboBox`, so the caret and UI Automation stop at every code point; elsewhere
+  the `ComboBox` itself. Text goes through it; list items, the selection and the
+  focus go through the `ComboBox`
 - `search_field.rs` — char-level transliteration + live list filtering
   (`apply_filter(tab, exact)` keys the field text — via `braille::search_key`
   in braille mode — and keeps the lemmas whose `SearchKey` starts with it; a

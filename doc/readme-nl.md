@@ -112,6 +112,8 @@ Als het woordenboek zo'n lemma niet heeft, zegt je schermlezer "Niet gevonden" e
 In een Hebreeuws woordenboek zet het zoekveld wat je typt om in Hebreeuws, volgens de toetsenbordindeling Logos
 Biblical Hebrew.
 Typ eerst een letter en daarna de klinkertekens en de dageesj.
+In Windows stoppen Links en Rechts in het zoekveld bij elk klinkerteken en elke dageesj apart, zodat je er een kunt
+lezen, verwijderen of vervangen.
 Shift met een letter typt een sluitletter of een lange klinker; Shift met een letter die geen Shift-betekenis heeft,
 typt hetzelfde als de letter alleen.
 Laat Caps Lock uit: als Caps Lock aan staat, typen letters hun Shift-betekenis.

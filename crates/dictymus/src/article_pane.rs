@@ -61,7 +61,7 @@ pub fn navigate_to(tab: &DictionaryTab, word: &str) {
 	if let Some(current) = tab.current.get() {
 		crate::search_history::push(tab, current);
 	}
-	tab.search.change_value(&tab.display_word(word_idx));
+	tab.search_text.change_value(&tab.display_word(word_idx));
 	crate::search_field::apply_filter(tab, Some(word_idx));
 }
 
