@@ -8,34 +8,21 @@ use crate::normalize::SearchKey;
 struct BrailleLanguage {
 	language: &'static str,
 	script: Script,
-	entry_table: &'static str,
-	tables: &'static [(&'static str, &'static str)],
+	table: &'static str,
 	translator: OnceLock<Option<Translator>>,
 	back_translator: OnceLock<Option<Translator>>,
 }
 
-static HEBREW_TABLES: &[(&str, &str)] = &[
-	("hbo-ihbc-rules.uti", include_str!("../assets/braille-tables/hbo-ihbc-rules.uti")),
-	("hbo-common-rules.uti", include_str!("../assets/braille-tables/hbo-common-rules.uti")),
-	("he-common-consonants.uti", include_str!("../assets/braille-tables/he-common-consonants.uti")),
-	(
-		"he-common-vowels-ihbc.uti",
-		include_str!("../assets/braille-tables/he-common-vowels-ihbc.uti"),
-	),
-	("spaces.uti", include_str!("../assets/braille-tables/spaces.uti")),
-];
-
 static LANGUAGES: [BrailleLanguage; 1] = [BrailleLanguage {
 	language: "he",
 	script: Script::Hebrew,
-	entry_table: "hbo-ihbc-rules.uti",
-	tables: HEBREW_TABLES,
+	table: include_str!(concat!(env!("OUT_DIR"), "/hbo-ihbc-rules.uti")),
 	translator: OnceLock::new(),
 	back_translator: OnceLock::new(),
 }];
 
 /// The Braille ASCII (BRF) display table, with uppercase letters.
-static BRF_TABLE: &str = include_str!("../assets/braille-tables/en-us-brf.dis");
+static BRF_TABLE: &str = include_str!(concat!(env!("OUT_DIR"), "/en-us-brf.dis"));
 
 /// Whether ASCII braille conversion is available for the given language code.
 pub fn supported(language: &str) -> bool {
@@ -149,9 +136,8 @@ impl BrailleLanguage {
 	}
 
 	fn load(&self, direction: Direction) -> Option<Translator> {
-		let source = flatten_table(self.tables, self.entry_table)?;
 		let translator = BrailleEncoding::from_table_source(BRF_TABLE).and_then(|encoding| {
-			Translator::from_table_source(&source, direction)
+			Translator::from_table_source(self.table, direction)
 				.map(|translator| translator.with_braille_encoding(&encoding))
 		});
 		match translator {
@@ -162,22 +148,6 @@ impl BrailleLanguage {
 			}
 		}
 	}
-}
-
-/// Splice the embedded table files into one include-free source, replacing
-/// each `include` line with the named file's flattened content in place.
-fn flatten_table(tables: &[(&str, &str)], name: &str) -> Option<String> {
-	let (_, source) = tables.iter().find(|(table, _)| *table == name)?;
-	let mut out = String::new();
-	for line in source.lines() {
-		if let Some(included) = line.strip_prefix("include ") {
-			out.push_str(&flatten_table(tables, included.trim())?);
-		} else {
-			out.push_str(line);
-			out.push('\n');
-		}
-	}
-	Some(out)
 }
 
 fn flush_run(translator: &Translator, run: &mut String, out: &mut String) {

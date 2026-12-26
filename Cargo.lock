@@ -610,6 +610,7 @@ dependencies = [
  "icu_normalizer",
  "icu_properties",
  "louis-rs",
+ "louis-tables",
  "opendict-rs",
  "patois",
  "serde",
@@ -1352,6 +1353,15 @@ dependencies = [
  "search_path",
  "smallvec",
  "thiserror",
+]
+
+[[package]]
+name = "louis-tables"
+version = "0.4.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "60b4c83f755dac1552a3021b55a1a10d29c192816c76934370f98042e3d585d9"
+dependencies = [
+ "miniz_oxide",
 ]
 
 [[package]]

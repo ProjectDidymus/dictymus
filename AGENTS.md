@@ -92,9 +92,9 @@ Releasing:
   Hebrew/Greek, plain + Shift planes (Shift entry for the key as typed first,
   then the plain entry for its lowercase); `Option<&str>` because shureq and
   `[`/`]` are two code points; plain `o` is qamats, Shift+o holam
-- `braille.rs` — per-language ASCII braille: embedded liblouis IHBC tables
-  (`assets/braille-tables/`, include-flattened into `louis-rs`'s
-  `from_table_source`, forward and backward translators), liblouis's
+- `braille.rs` — per-language ASCII braille: liblouis's IHBC tables (`build.rs`
+  takes them from the `louis-tables` crate and flattens their includes, for
+  `louis-rs`'s `from_table_source`; forward and backward translators), liblouis's
   `en-us-brf.dis` as their braille encoding (output lowercased, queries
   uppercased), `to_ascii_braille()` / `braille_html()`
   (HTML-escaping text-node transform) / `search_key()` (back-translates an

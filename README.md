@@ -223,6 +223,7 @@ which permits free non-commercial use and unmodified redistribution.
 Commercial use requires a separate license from SBL.
 
 The ASCII braille view links the [louis-rs](https://github.com/liblouis/louis-rs) braille translator and embeds Hebrew
-braille tables from [liblouis](https://github.com/liblouis/liblouis) (`crates/dictymus-core/assets/braille-tables/`).
+braille tables from [liblouis](https://github.com/liblouis/liblouis), taken from the
+[louis-tables](https://crates.io/crates/louis-tables) crate at build time.
 Both are licensed under the [GNU LGPL 2.1 or later](https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html); their
 source is available at the linked repositories.

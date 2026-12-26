@@ -20,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On Windows, Left and Right in the search field stop at every Hebrew vowel point and dagesh.
   Your screen reader reads each one by itself, and you can replace one without retyping the word.
   Before, the arrow keys skipped them along with their letter
+- In the braille view, capitals in the search field count as small letters
+- Hebrew braille follows the current liblouis tables
 
 ### Fixed
 
