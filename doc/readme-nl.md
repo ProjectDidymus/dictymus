@@ -91,6 +91,19 @@ Je hoeft geen klinkers of accenten te typen:
 - Sluitletters tellen als de gewone letter, dus <span lang="he">ם</span> vindt <span lang="he">מ</span> en
   <span lang="grc">ς</span> vindt <span lang="grc">σ</span>, en hoofdletters tellen als kleine letters.
 
+### Verbogen en vervoegde vormen
+
+Sommige woordenboeken bevatten ook de vormen van hun lemma's, zoals naamvallen en werkwoordsvormen.
+Daar kun je een woord typen zoals je het in een tekst tegenkomt: <span lang="grc">λόγων</span> vindt
+<span lang="grc">λόγος</span>.
+
+In deze woordenboeken heeft de lijst drie kolommen: het woord, het lemma en de determinatie.
+Bij een lemma is alleen de eerste gevuld.
+Een vorm die bij meer lemma's hoort, staat voor elk daarvan apart in de lijst.
+Het artikel is altijd dat van het lemma, en Enter zet het lemma in het zoekveld.
+
+Wil je alleen lemma's zien, zet dan "Verbogen en vervoegde vormen in de lijst tonen" uit bij [Opties](#opties).
+
 ### Zoekgeschiedenis
 
 Elk tabblad onthoudt de lemma's die je hebt bekeken.
@@ -256,6 +269,8 @@ Kies Bestand → Opties om deze instellingen te wijzigen:
   Een wijziging wordt volledig van kracht nadat je Dictymus opnieuw hebt gestart.
 - Bij het opstarten controleren op updates: of Dictymus bij elke start naar een nieuwe versie zoekt.
 - Updatekanaal: Stabiel of Ontwikkeling; zie [Updates](#updates).
+- Verbogen en vervoegde vormen in de lijst tonen: of een zoekopdracht ook
+  [vormen](#verbogen-en-vervoegde-vormen) laat zien.
 - Braille: of Hebreeuws als braille wordt getoond; zie [Hebreeuws in braille](#hebreeuws-in-braille).
 
 ## Updates

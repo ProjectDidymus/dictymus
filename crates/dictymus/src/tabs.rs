@@ -2,6 +2,7 @@ use crate::search_text::{self, SearchText};
 use dictymus_core::braille;
 use dictymus_core::config::AppConfig;
 use dictymus_core::dictionary::DictHandle;
+use dictymus_core::forms::Row;
 use dictymus_core::history::History;
 use patois::t;
 use std::cell::{Cell, RefCell};
@@ -10,6 +11,13 @@ use std::rc::{Rc, Weak};
 use wxdragon::event::WebViewEvents;
 use wxdragon::prelude::*;
 use wxdragon::widgets::webview::WebView;
+
+/// Width of the list pane.
+const LIST_WIDTH: i32 = 300;
+/// Width of the list pane in a dictionary with inflected forms.
+const FORMS_LIST_WIDTH: i32 = 560;
+const WORD_WIDTH: i32 = 140;
+const PARSING_WIDTH: i32 = 240;
 
 /// Per-tab ASCII braille forms of the lemma list, as the list shows them.
 pub struct BrailleCache {
@@ -24,7 +32,7 @@ pub struct DictionaryTab {
 	pub article: WebView,
 	pub dict: Rc<DictHandle>,
 	pub language: &'static str,
-	pub filtered: RefCell<Vec<usize>>,
+	pub filtered: RefCell<Vec<Row>>,
 	pub frame: Frame,
 	pub announcer: StaticText,
 	pub article_html: RefCell<String>,
@@ -32,6 +40,8 @@ pub struct DictionaryTab {
 	/// this cell; `apply_braille` derives it from the config.
 	pub braille: Cell<bool>,
 	pub braille_words: RefCell<Option<BrailleCache>>,
+	/// Whether a search lists inflected forms along with the lemmas.
+	pub show_forms: Cell<bool>,
 	/// Lemmas visited in this tab, most recent first; the search combo's
 	/// dropdown items mirror it.
 	pub history: RefCell<History>,
@@ -51,6 +61,27 @@ impl DictionaryTab {
 			return cache.display.get(idx).cloned().unwrap_or_default();
 		}
 		self.dict.words().get(idx).cloned().unwrap_or_default()
+	}
+
+	/// The text of `row` in the list's column `col`: the word, and for a form
+	/// its lemma and parsings.
+	fn cell_text(&self, row: Row, col: i32) -> String {
+		match (row, col) {
+			(Row::Lemma(idx), 0) => self.display_word(idx),
+			(Row::Form(_), 0) => self.display_text(self.dict.row_word(row)),
+			(Row::Form(_), 1) => self.display_word(self.dict.row_lemma(row)),
+			(Row::Form(_), 2) => self.display_text(&self.dict.row_parsings(row).join("; ")),
+			_ => String::new(),
+		}
+	}
+
+	/// `text` as ASCII braille in braille mode, unchanged otherwise.
+	fn display_text(&self, text: &str) -> String {
+		if self.braille.get() {
+			braille::to_ascii_braille(text, self.language)
+		} else {
+			text.to_string()
+		}
 	}
 
 	/// Derive the braille flag from the configured languages; build the lemma
@@ -128,12 +159,12 @@ impl TabManager {
 
 	pub fn build_tab_panel(&self, dict: Rc<DictHandle>) -> Rc<DictionaryTab> {
 		let language = dict.language();
-		let (panel, (search, search_text), list, article) = self.build_layout();
+		let (panel, (search, search_text), list, article) = self.build_layout(dict.has_forms());
 		// Screen readers announce a page (not a bare "panel") on Ctrl+Tab.
 		panel.set_accessibility_label(dict.title());
 		#[cfg(target_os = "windows")]
 		panel.set_accessibility_role(wxdragon::accessible::AccRole::PropertyPage);
-		let filtered: Vec<usize> = (0..dict.word_count()).collect();
+		let filtered: Vec<Row> = (0..dict.word_count()).map(Row::Lemma).collect();
 		let rc = Rc::new(DictionaryTab {
 			panel,
 			search,
@@ -148,6 +179,7 @@ impl TabManager {
 			article_html: RefCell::new(String::new()),
 			braille: Cell::new(false),
 			braille_words: RefCell::new(None),
+			show_forms: Cell::new(self.config.borrow().show_forms),
 			history: RefCell::new(History::default()),
 			current: Cell::new(None),
 			result_count: Cell::new(usize::MAX),
@@ -158,8 +190,9 @@ impl TabManager {
 		rc
 	}
 
-	/// Create the tab's widgets and sizers.
-	fn build_layout(&self) -> (Panel, (ComboBox, SearchText), ListCtrl, WebView) {
+	/// Create the tab's widgets and sizers; with `forms`, the list has columns
+	/// for the lemma and parsing of a form.
+	fn build_layout(&self, forms: bool) -> (Panel, (ComboBox, SearchText), ListCtrl, WebView) {
 		let panel = Panel::builder(&self.notebook).build();
 
 		// TRANSLATORS: Label of the search field
@@ -174,8 +207,17 @@ impl TabManager {
 		let list = ListCtrl::builder(&list_panel)
 			.with_style(ListCtrlStyle::Report | ListCtrlStyle::SingleSel | ListCtrlStyle::Virtual)
 			.build();
-		// TRANSLATORS: Header of the single column in the list of dictionary entries
-		list.insert_column(0, &t("Lemma"), ListColumnFormat::Left, -1);
+		// TRANSLATORS: Header of a column in the list of dictionary entries: the headword
+		let lemma_header = t("Lemma");
+		if forms {
+			// TRANSLATORS: Header of a column in the list of dictionary entries: a headword or an inflected form
+			list.insert_column(0, &t("Word"), ListColumnFormat::Left, WORD_WIDTH);
+			list.insert_column(1, &lemma_header, ListColumnFormat::Left, WORD_WIDTH);
+			// TRANSLATORS: Header of a column in the list of dictionary entries: the grammatical analysis of an inflected form
+			list.insert_column(2, &t("Parsing"), ListColumnFormat::Left, PARSING_WIDTH);
+		} else {
+			list.insert_column(0, &lemma_header, ListColumnFormat::Left, -1);
+		}
 		list.set_font(&self.base_font);
 		let list_sizer = BoxSizer::builder(Orientation::Vertical).build();
 		list_sizer.add(
@@ -209,7 +251,8 @@ impl TabManager {
 		article_sizer.add(&article, 1, SizerFlag::Expand | SizerFlag::All, 4);
 		article_panel.set_sizer(article_sizer, true);
 
-		splitter.split_vertically(&list_panel, &article_panel, 300);
+		let list_width = if forms { FORMS_LIST_WIDTH } else { LIST_WIDTH };
+		splitter.split_vertically(&list_panel, &article_panel, list_width);
 
 		let sizer = BoxSizer::builder(Orientation::Vertical).build();
 		sizer.add(
@@ -273,11 +316,11 @@ impl TabManager {
 	fn wire_events(rc: &Rc<DictionaryTab>) {
 		crate::search_field::wire(rc);
 		let tab_for_virt = Rc::downgrade(rc);
-		rc.list.set_virtual_text_callback(move |row, _col| {
+		rc.list.set_virtual_text_callback(move |row, col| {
 			let Some(tab) = tab_for_virt.upgrade() else { return String::new() };
 			let filtered = tab.filtered.borrow();
-			let Some(&wi) = filtered.get(row as usize) else { return String::new() };
-			tab.display_word(wi)
+			let Some(&row) = filtered.get(row as usize) else { return String::new() };
+			tab.cell_text(row, col)
 		});
 		let tab_for_sel = Rc::downgrade(rc);
 		rc.list.on_item_selected(move |event| {

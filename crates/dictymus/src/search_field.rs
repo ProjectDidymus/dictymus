@@ -1,6 +1,7 @@
 use crate::lemma_list;
 use crate::tabs::DictionaryTab;
 use dictymus_core::braille;
+use dictymus_core::forms::Row;
 use dictymus_core::normalize::SearchKey;
 use dictymus_core::transliterate::transliterate;
 use patois::nt;
@@ -62,11 +63,11 @@ fn logos_text(unicode_key: Option<i32>, alt_down: bool, lang: &str) -> Option<&'
 	transliterate(ch, lang)
 }
 
-/// Filter the lemma list by the field's text: the query's key (read as
-/// ASCII braille in braille mode) must be a prefix of the lemma's key, so
+/// Filter the list by the field's text: the query's key (read as ASCII
+/// braille in braille mode) must be a prefix of the lemma's or form's key, so
 /// typed points narrow the match and untyped ones match any pointing. The
-/// row of `exact` is selected when it survives the filter, else the first
-/// row. Returns whether the result count changed.
+/// row of the lemma `exact` is selected when it survives the filter, else the
+/// first row. Returns whether the result count changed.
 pub fn apply_filter(tab: &DictionaryTab, exact: Option<usize>) -> bool {
 	let text = tab.search_text.value();
 	let query = if tab.braille.get() {
@@ -74,17 +75,11 @@ pub fn apply_filter(tab: &DictionaryTab, exact: Option<usize>) -> bool {
 	} else {
 		SearchKey::new(&text)
 	};
-	let filtered: Vec<usize> = tab
-		.dict
-		.search_keys()
-		.iter()
-		.enumerate()
-		.filter(|(_, key)| key.starts_with(&query))
-		.map(|(i, _)| i)
-		.collect();
+	let filtered = tab.dict.search(&query, tab.show_forms.get());
 	let count = filtered.len();
 	tracing::debug!(query = %text, results = count, "search");
-	let row = exact.and_then(|idx| filtered.iter().position(|&i| i == idx)).unwrap_or(0);
+	let row =
+		exact.and_then(|idx| filtered.iter().position(|&row| row == Row::Lemma(idx))).unwrap_or(0);
 	*tab.filtered.borrow_mut() = filtered;
 	lemma_list::repopulate_at(tab, row);
 	let changed = count != tab.result_count.get();

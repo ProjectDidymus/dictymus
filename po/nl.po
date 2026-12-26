@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: dictymus 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 18:13+0100\n"
+"POT-Creation-Date: 2026-12-26 13:31+0100\n"
 "PO-Revision-Date: 2026-08-14 21:32+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -292,6 +292,10 @@ msgstr "Stabiel"
 msgid "Development"
 msgstr "Ontwikkeling"
 
+#. TRANSLATORS: Option in the Options dialog; a search then also lists conjugated and declined forms
+msgid "Show inflected &forms in the list"
+msgstr "Verbogen en vervoegde &vormen in de lijst tonen"
+
 #. TRANSLATORS: Group label in the Options dialog around braille display settings
 msgid "Braille"
 msgstr "Braille"
@@ -336,9 +340,17 @@ msgstr "Zoeken"
 msgid "Lemmas"
 msgstr "Lemma's"
 
-#. TRANSLATORS: Header of the single column in the list of dictionary entries
+#. TRANSLATORS: Header of a column in the list of dictionary entries: the headword
 msgid "Lemma"
 msgstr "Lemma"
+
+#. TRANSLATORS: Header of a column in the list of dictionary entries: a headword or an inflected form
+msgid "Word"
+msgstr "Woord"
+
+#. TRANSLATORS: Header of a column in the list of dictionary entries: the grammatical analysis of an inflected form
+msgid "Parsing"
+msgstr "Determinatie"
 
 #. TRANSLATORS: Error dialog text; first placeholder is the file path, second the underlying error
 msgid "Cannot open {}: {}"

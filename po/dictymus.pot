@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: dictymus 0.5.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 18:13+0100\n"
+"POT-Creation-Date: 2026-12-26 13:31+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -295,6 +295,10 @@ msgstr ""
 msgid "Development"
 msgstr ""
 
+#. TRANSLATORS: Option in the Options dialog; a search then also lists conjugated and declined forms
+msgid "Show inflected &forms in the list"
+msgstr ""
+
 #. TRANSLATORS: Group label in the Options dialog around braille display settings
 msgid "Braille"
 msgstr ""
@@ -339,8 +343,16 @@ msgstr ""
 msgid "Lemmas"
 msgstr ""
 
-#. TRANSLATORS: Header of the single column in the list of dictionary entries
+#. TRANSLATORS: Header of a column in the list of dictionary entries: the headword
 msgid "Lemma"
+msgstr ""
+
+#. TRANSLATORS: Header of a column in the list of dictionary entries: a headword or an inflected form
+msgid "Word"
+msgstr ""
+
+#. TRANSLATORS: Header of a column in the list of dictionary entries: the grammatical analysis of an inflected form
+msgid "Parsing"
 msgstr ""
 
 #. TRANSLATORS: Error dialog text; first placeholder is the file path, second the underlying error

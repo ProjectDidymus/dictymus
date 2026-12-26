@@ -43,6 +43,48 @@ pub fn write_stardict(dir: &Path, name: &str, bookname: &str, entries: &[(&str, 
 	dir.join(format!("{name}.ifo"))
 }
 
+/// A word, its article and its inflected forms, each with its parsings.
+pub type EntryWithForms<'a> = (&'a str, &'a str, &'a [(&'a str, &'a [&'a str])]);
+
+/// Write a StarDict set with inflected forms (.ifo/.idx/.dict/.syn) into
+/// `dir`; returns the .ifo path.
+pub fn write_stardict_with_forms(
+	dir: &Path,
+	name: &str,
+	bookname: &str,
+	entries: &[EntryWithForms],
+) -> PathBuf {
+	let mut entries = entries.to_vec();
+	entries.sort_by_key(|(word, ..)| *word);
+
+	let mut articles: Vec<(&str, String)> = Vec::new();
+	let mut synonyms: Vec<(&str, u32)> = Vec::new();
+	for (index, (word, article, forms)) in entries.iter().enumerate() {
+		let lines: Vec<String> = forms
+			.iter()
+			.map(|(form, parsings)| [&[*form], *parsings].concat().join("\t"))
+			.collect();
+		let html = format!("{article}<div data-forms=\"{}\"></div>", lines.join("\n"));
+		articles.push((word, html));
+		synonyms.extend(forms.iter().map(|(form, _)| (*form, index as u32)));
+	}
+	synonyms.sort();
+
+	let articles: Vec<(&str, &str)> = articles.iter().map(|(w, a)| (*w, a.as_str())).collect();
+	let ifo_path = write_stardict(dir, name, bookname, &articles);
+	let mut syn: Vec<u8> = Vec::new();
+	for (form, index) in &synonyms {
+		syn.extend_from_slice(form.as_bytes());
+		syn.push(0);
+		syn.extend_from_slice(&index.to_be_bytes());
+	}
+	std::fs::write(dir.join(format!("{name}.syn")), syn).unwrap();
+	let mut ifo = std::fs::read_to_string(&ifo_path).unwrap();
+	ifo.push_str(&format!("synwordcount={}\n", synonyms.len()));
+	std::fs::write(&ifo_path, ifo).unwrap();
+	ifo_path
+}
+
 /// Write a `.dicty` container into `dir`; returns its path. `seal` is
 /// `Some((scope_id, scope_key))` for a sealed container, `None` for an
 /// unsealed one.
@@ -97,6 +139,29 @@ pub fn write_greek(dir: &Path) -> PathBuf {
 		"greek",
 		"Greek Fixture",
 		&[("λόγος", "<b>λόγος</b> word, speech"), ("θεός", "<b>θεός</b> God")],
+	)
+}
+
+pub fn write_greek_forms(dir: &Path) -> PathBuf {
+	write_stardict_with_forms(
+		dir,
+		"greek-forms",
+		"Greek Forms Fixture",
+		&[
+			(
+				"λόγος",
+				"<b>λόγος</b> word, speech",
+				&[("λόγου", &["gen. sing."]), ("λόγων", &["gen. plur."])],
+			),
+			("εἰμί", "<b>εἰμί</b> be", &[("ἦν", &["imperf. 3 sing."])]),
+			("ἠμί", "<b>ἠμί</b> say", &[("ἦν", &["imperf. 1 sing."])]),
+			(
+				"ἡνία",
+				"<b>ἡνία</b> rein",
+				&[("ἡνία", &["nom. sing.", "voc. sing."]), ("ἡνίαν", &["acc. sing."])],
+			),
+			("ἡνίκα", "<b>ἡνίκα</b> when", &[]),
+		],
 	)
 }
 

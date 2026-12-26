@@ -89,6 +89,19 @@ You don't need to type vowels or accents:
 - Final forms count as the ordinary letter, so <span lang="he">ם</span> finds <span lang="he">מ</span> and
   <span lang="grc">ς</span> finds <span lang="grc">σ</span>, and capitals count as small letters.
 
+### Inflected forms
+
+Some dictionaries also contain the inflected forms of their entries, such as cases and verb forms.
+There you can type a word as you find it in a text: <span lang="grc">λόγων</span> finds
+<span lang="grc">λόγος</span>.
+
+In these dictionaries, the list has three columns: the word, its lemma and its parsing.
+An entry only has the first.
+A form that belongs to several entries is listed once for each of them.
+The article is always that of the lemma, and Enter puts the lemma in the search field.
+
+To list entries only, turn off "Show inflected forms in the list" in [Options](#options).
+
 ### Search history
 
 Each tab remembers the entries you visited.
@@ -252,6 +265,7 @@ Choose File → Options to change these settings:
   A change takes full effect after you restart Dictymus.
 - Check for updates on startup: whether Dictymus looks for a new version each time it starts.
 - Update channel: Stable or Development; see [Updates](#updates).
+- Show inflected forms in the list: whether a search also lists [inflected forms](#inflected-forms).
 - Braille: whether Hebrew is shown as braille; see [Hebrew in braille](#hebrew-in-braille).
 
 ## Updates

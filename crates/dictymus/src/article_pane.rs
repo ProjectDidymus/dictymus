@@ -3,10 +3,11 @@ use dictymus_core::braille;
 use dictymus_core::normalize::SearchKey;
 use patois::t;
 
-/// Render the article for the lemma at filtered-row `row` into the WebView.
+/// Render the article for the lemma of filtered-row `row` into the WebView.
 pub fn render_row(tab: &DictionaryTab, row: usize) {
 	let filtered = tab.filtered.borrow();
-	let Some(&word_idx) = filtered.get(row) else { return };
+	let Some(&row) = filtered.get(row) else { return };
+	let word_idx = tab.dict.row_lemma(row);
 	tab.current.set(Some(word_idx));
 	// TRANSLATORS: Fallback page title when the entry has no headword
 	let title = tab.dict.words().get(word_idx).cloned().unwrap_or_else(|| t("Article"));

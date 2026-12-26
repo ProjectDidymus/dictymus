@@ -1,4 +1,5 @@
 use dictymus_core::config::AppConfig;
+use dictymus_core::forms::Row;
 use patois::t;
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -13,7 +14,8 @@ const DIALOG_PADDING: i32 = 5;
 /// Modal Options dialog. On OK the shared config is updated and saved
 /// immediately; a language change is applied to the running process (new
 /// widgets pick it up) and announced as fully effective after a restart. A
-/// braille toggle re-renders the open tabs right away.
+/// braille toggle re-renders the open tabs right away, and turning inflected
+/// forms on or off searches them again.
 pub fn show_options(
 	parent: &Frame,
 	config: &Rc<RefCell<AppConfig>>,
@@ -70,6 +72,12 @@ pub fn show_options(
 		(label, combo)
 	};
 
+	let forms_check = CheckBox::builder(&dialog)
+		// TRANSLATORS: Option in the Options dialog; a search then also lists conjugated and declined forms
+		.with_label(&t("Show inflected &forms in the list"))
+		.build();
+	forms_check.set_value(config.borrow().show_forms);
+
 	// TRANSLATORS: Group label in the Options dialog around braille display settings
 	let braille_group_label = t("Braille");
 	let braille_sizer =
@@ -121,6 +129,7 @@ pub fn show_options(
 		channel_sizer.add(&channel_combo, 0, SizerFlag::AlignCenterVertical, 0);
 		content_sizer.add_sizer(&channel_sizer, 0, SizerFlag::All, DIALOG_PADDING);
 	}
+	content_sizer.add(&forms_check, 0, SizerFlag::All, DIALOG_PADDING);
 	content_sizer.add_sizer(&braille_sizer, 0, SizerFlag::Expand | SizerFlag::All, DIALOG_PADDING);
 	let button_sizer = BoxSizer::builder(Orientation::Horizontal).build();
 	button_sizer.add_stretch_spacer(1);
@@ -138,7 +147,8 @@ pub fn show_options(
 		.unwrap_or_else(|| current_language.clone());
 	let language_changed = new_language != current_language;
 	let hebrew_braille = hebrew_braille_check.is_checked();
-	let (braille_changed, save_result) = {
+	let show_forms = forms_check.is_checked();
+	let (braille_changed, forms_changed, save_result) = {
 		let mut cfg = config.borrow_mut();
 		cfg.language = new_language.clone();
 		#[cfg(any(windows, target_os = "macos"))]
@@ -158,10 +168,15 @@ pub fn show_options(
 				cfg.braille_languages.retain(|l| l != "he");
 			}
 		}
-		(braille_changed, cfg.save())
+		let forms_changed = show_forms != cfg.show_forms;
+		cfg.show_forms = show_forms;
+		(braille_changed, forms_changed, cfg.save())
 	};
 	if braille_changed {
 		apply_braille_to_tabs(config, tabs);
+	}
+	if forms_changed {
+		apply_forms_to_tabs(show_forms, tabs);
 	}
 	if let Err(e) = save_result {
 		tracing::error!("settings save failed: {e}");
@@ -198,9 +213,20 @@ fn apply_braille_to_tabs(config: &Rc<RefCell<AppConfig>>, tabs: &Rc<RefCell<TabM
 		tab.apply_braille(&languages);
 		if tab.braille.get() != was {
 			tab.search_text.change_value("");
-			*tab.filtered.borrow_mut() = (0..tab.dict.word_count()).collect();
+			*tab.filtered.borrow_mut() = (0..tab.dict.word_count()).map(Row::Lemma).collect();
 			crate::lemma_list::repopulate(tab);
 			crate::search_history::sync_items(tab);
+		}
+	}
+}
+
+/// Repeat the search of every open tab with or without inflected forms. The
+/// lemma on screen stays selected if it is still listed.
+fn apply_forms_to_tabs(show_forms: bool, tabs: &Rc<RefCell<TabManager>>) {
+	for tab in &tabs.borrow().tabs {
+		tab.show_forms.set(show_forms);
+		if tab.dict.has_forms() {
+			crate::search_field::apply_filter(tab, tab.current.get());
 		}
 	}
 }

@@ -242,6 +242,22 @@ pub fn wait_for_selection(list: &UIElement, expected: &[&str]) {
 	}
 }
 
+/// The text of each column of the list's selected row.
+pub fn selected_cells(list: &UIElement) -> Vec<String> {
+	let selection: uiautomation::patterns::UISelectionPattern =
+		list.get_pattern().expect("SelectionPattern");
+	let rows = selection.get_selection().expect("selection");
+	let row = rows.first().expect("a selected row");
+	let walker = automation().get_raw_view_walker().expect("raw view walker");
+	let mut cells = Vec::new();
+	let mut cell = walker.get_first_child(row).ok();
+	while let Some(element) = cell {
+		cells.push(element.get_name().expect("cell name"));
+		cell = walker.get_next_sibling(&element).ok();
+	}
+	cells
+}
+
 /// Poll the list's row count until it equals `expected`; panics on timeout.
 /// The rows sit at depth 2 below the list in the crate's walker.
 pub fn wait_for_item_count(list: &UIElement, expected: usize) {

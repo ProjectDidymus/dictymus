@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Search by inflected form, in dictionaries that list them: λόγων finds λόγος.
+  The list shows each form with its lemma and its parsing.
+  To list lemmas only, turn off "Show inflected forms in the list" in File → Options
+
 ### Changed
 
 - Errors while checking for or installing an update are shown in the language of the interface.

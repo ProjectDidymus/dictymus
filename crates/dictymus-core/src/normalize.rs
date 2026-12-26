@@ -33,20 +33,17 @@ pub struct SearchKey(Vec<Cluster>);
 
 impl SearchKey {
 	pub fn new(text: &str) -> Self {
-		// icu 2.x: const-fn singletons over baked data; constructing per call is free.
-		let nfd = DecomposingNormalizer::new_nfd();
-		let gc = CodePointMapData::<GeneralCategory>::new();
 		let mut clusters: Vec<Cluster> = Vec::new();
-		for c in nfd.normalize(text).to_lowercase().chars() {
-			if is_mark(gc.get(c)) {
-				if let Some(mark) = fold_mark(c)
-					&& let Some(cluster) = clusters.last_mut()
-					&& !cluster.marks.contains(&mark)
-				{
-					cluster.marks.push(mark);
+		for folded in fold(text) {
+			match folded {
+				Folded::Base(base) => clusters.push(Cluster { base, marks: Vec::new() }),
+				Folded::Mark(mark) => {
+					if let Some(cluster) = clusters.last_mut()
+						&& !cluster.marks.contains(&mark)
+					{
+						cluster.marks.push(mark);
+					}
 				}
-			} else {
-				clusters.push(Cluster { base: fold_final(c), marks: Vec::new() });
 			}
 		}
 		for cluster in &mut clusters {
@@ -62,6 +59,46 @@ impl SearchKey {
 			})
 	}
 
+	/// Whether `text` starts with this query, as `starts_with` on its key.
+	pub(crate) fn is_prefix_of(&self, text: &str) -> bool {
+		let mut folded = fold(text).skip_while(|f| matches!(f, Folded::Mark(_))).peekable();
+		self.0.iter().all(|cluster| {
+			if folded.next() != Some(Folded::Base(cluster.base)) {
+				return false;
+			}
+			let mut missing = (1u32 << cluster.marks.len()) - 1;
+			while let Some(&Folded::Mark(mark)) = folded.peek() {
+				if let Some(i) = cluster.marks.iter().position(|&m| m == mark) {
+					missing &= !(1 << i);
+				}
+				folded.next();
+			}
+			missing == 0
+		})
+	}
+
+	/// The bases without their marks.
+	pub(crate) fn letters(&self) -> String {
+		self.0.iter().map(|c| c.base).collect()
+	}
+
+	/// Append the bases of `text` to `out`.
+	pub(crate) fn push_letters(text: &str, out: &mut String) {
+		out.extend(fold(text).filter_map(|folded| match folded {
+			Folded::Base(base) => Some(base),
+			Folded::Mark(_) => None,
+		}));
+	}
+
+	pub(crate) fn has_marks(&self) -> bool {
+		self.0.iter().any(|c| !c.marks.is_empty())
+	}
+
+	/// Number of bases.
+	pub(crate) fn len(&self) -> usize {
+		self.0.len()
+	}
+
 	/// The same bases with every mark removed.
 	pub fn unpointed(&self) -> Self {
 		Self(self.0.iter().map(|c| Cluster { base: c.base, marks: Vec::new() }).collect())
@@ -70,6 +107,30 @@ impl SearchKey {
 	pub fn is_empty(&self) -> bool {
 		self.0.is_empty()
 	}
+}
+
+/// A character of a text as the search compares it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Folded {
+	Base(char),
+	Mark(char),
+}
+
+/// The bases and significant marks of `text`: decomposed, lowercased, finals
+/// folded, ignored marks left out.
+fn fold(text: &str) -> impl Iterator<Item = Folded> {
+	// icu 2.x: const-fn singletons over baked data; constructing per call is free.
+	let gc = CodePointMapData::<GeneralCategory>::new();
+	DecomposingNormalizer::new_nfd()
+		.normalize_iter(text.chars())
+		.flat_map(char::to_lowercase)
+		.filter_map(move |c| {
+			if is_mark(gc.get(c)) {
+				fold_mark(c).map(Folded::Mark)
+			} else {
+				Some(Folded::Base(fold_final(c)))
+			}
+		})
 }
 
 fn is_mark(category: GeneralCategory) -> bool {
@@ -191,5 +252,19 @@ mod search_key_tests {
 	#[test]
 	fn longer_query_does_not_match() {
 		assert!(!matches("דב", "דבר"));
+	}
+
+	#[test]
+	fn is_prefix_of_agrees_with_starts_with() {
+		let texts = ["λόγος", "Λόγος", "ᾤ", "ἦν", "ην", "דָּבָר", "דֶּבֶר", "דֹּבֶר", "שָׁלוֹם", "כׇל", "ַד", ""];
+		for text in texts {
+			for query in texts.iter().chain(&["λ", "ἠ", "ῳ", "דּ", "דֶ", "ש", "כָ"]) {
+				assert_eq!(
+					SearchKey::new(query).is_prefix_of(text),
+					matches(text, query),
+					"{query} in {text}"
+				);
+			}
+		}
 	}
 }

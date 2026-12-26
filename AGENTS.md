@@ -76,6 +76,10 @@ Releasing:
 **dictymus-core** — pure logic, no GUI:
 
 - `dictionary.rs` — `DictHandle` wrapping `opendict::stardict::StarDictDictionary`
+- `forms.rs` — inflected forms: `Row` (a result row: lemma or form),
+  `FormIndex` (the `.syn` words sorted by base letters, for prefix lookup) and
+  `parsings()` (reads a form's parsings from the `data-forms` element of the
+  lemma's article); `DictHandle::search()` combines them with the lemmas
 - `language.rs` — `detect()` scanning word list; returns `"he"`, `"grc"`
   (Ancient Greek, ISO 639-3 — never `"el"`) or `"unknown"`
 - `normalize.rs` — `SearchKey`: NFD→lowercase→fold finals, split into
@@ -113,7 +117,8 @@ Releasing:
 - `menu.rs` — menu IDs + `create_menu_bar()`
 - `tabs.rs` — `TabManager` + `DictionaryTab` (panel, search `ComboBox` and its
   `SearchText`, list, article WebView; `display_word()` for the lemma as
-  shown, `current` = the rendered article's word index)
+  shown, `cell_text()` for the Word, Lemma and Parsing columns, `current` = the
+  rendered article's word index); dictionaries without forms have one column
 - `search_text.rs` — `SearchText`, the text of the search field: on Windows a
   `wordsmith` `TextBox` (git fork, `code-points` feature) inside a read-only
   `ComboBox`, so the caret and UI Automation stop at every code point; elsewhere
@@ -121,7 +126,7 @@ Releasing:
   focus go through the `ComboBox`
 - `search_field.rs` — char-level transliteration + live list filtering
   (`apply_filter(tab, exact)` keys the field text — via `braille::search_key`
-  in braille mode — and keeps the lemmas whose `SearchKey` starts with it; a
+  in braille mode — and lists the lemmas and forms that start with it; a
   history pick is recalled by exact index when the combo's selection matches
   the field's text)
 - `search_history.rs` — glue between `History` and the search `ComboBox`:
@@ -133,7 +138,7 @@ Releasing:
 - `options.rs` — Options dialog; the Braille group toggles
   `braille_languages` and re-renders open tabs (per-tab `braille` flag +
   display cache in `tabs.rs`; the search back-translates the ASCII braille
-  query when on)
+  query when on); `show_forms` repeats the search of open tabs
 - `dialogs.rs` — File Open dialog, About dialog
 - `accessibility.rs` — `announce_status()`: status bar text plus a screen
   reader announcement through the `live-region` crate (UIA notification on

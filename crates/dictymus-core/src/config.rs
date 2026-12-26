@@ -55,6 +55,8 @@ pub struct AppConfig {
 	/// Dictionary language codes (e.g. `"he"`) whose script is shown as ASCII
 	/// braille instead.
 	pub braille_languages: Vec<String>,
+	/// List the inflected forms that match a search along with the lemmas.
+	pub show_forms: bool,
 }
 
 impl Default for AppConfig {
@@ -66,6 +68,7 @@ impl Default for AppConfig {
 			update_channel: "stable".into(),
 			language: String::new(),
 			braille_languages: Vec::new(),
+			show_forms: true,
 		}
 	}
 }
@@ -283,6 +286,19 @@ mod tests {
 		let cfg = AppConfig { braille_languages: vec!["he".into()], ..Default::default() };
 		let back = AppConfig::from_toml(&cfg.to_toml()).unwrap();
 		assert_eq!(back.braille_languages, vec!["he".to_string()]);
+	}
+
+	#[test]
+	fn forms_are_shown_by_default() {
+		assert!(AppConfig::default().show_forms);
+		// Configs written before the field existed must still deserialize.
+		assert!(AppConfig::from_toml("open_dictionaries = [\"/a/x.ifo\"]").unwrap().show_forms);
+	}
+
+	#[test]
+	fn show_forms_round_trips() {
+		let cfg = AppConfig { show_forms: false, ..Default::default() };
+		assert!(!AppConfig::from_toml(&cfg.to_toml()).unwrap().show_forms);
 	}
 
 	#[test]

@@ -1,3 +1,4 @@
+use crate::forms::{self, FormIndex, Row};
 use crate::language;
 use crate::normalize::SearchKey;
 use dictymus_container::VerifyingKey;
@@ -112,6 +113,7 @@ pub struct DictHandle {
 	dict: Box<dyn Dictionary + Send + Sync>,
 	words: Vec<String>,
 	search_keys: Vec<SearchKey>,
+	forms: FormIndex,
 	language: &'static str,
 	title: String,
 	path: PathBuf,
@@ -141,10 +143,11 @@ impl DictHandle {
 			};
 		let words: Vec<String> = dict.word_list().iter().map(|s| s.to_string()).collect();
 		let search_keys = words.iter().map(|w| SearchKey::new(w)).collect();
+		let forms = FormIndex::new(dict.as_ref());
 		let language = language::detect(&words);
 		let title = dict.info().name.clone();
 		tracing::info!(title, language, entries = words.len(), "dictionary loaded");
-		Ok(Self { dict, words, search_keys, language, title, path: path.to_path_buf() })
+		Ok(Self { dict, words, search_keys, forms, language, title, path: path.to_path_buf() })
 	}
 
 	pub fn title(&self) -> &str {
@@ -166,6 +169,68 @@ impl DictHandle {
 	/// One search key per word, in word order.
 	pub fn search_keys(&self) -> &[SearchKey] {
 		&self.search_keys
+	}
+
+	/// Whether the dictionary lists inflected forms.
+	pub fn has_forms(&self) -> bool {
+		!self.forms.is_empty()
+	}
+
+	/// The lemmas that start with `query`, in word order. With `forms`, the
+	/// inflected forms that start with it as well: whole-word lemmas, then
+	/// whole-word forms, longer lemmas and longer forms. An empty query
+	/// lists the lemmas only.
+	pub fn search(&self, query: &SearchKey, forms: bool) -> Vec<Row> {
+		let lemmas = self.search_keys.iter().enumerate().filter(|(_, key)| key.starts_with(query));
+		if !forms || !self.has_forms() || query.is_empty() {
+			return lemmas.map(|(i, _)| Row::Lemma(i)).collect();
+		}
+		let (mut rows, mut longer) = (Vec::new(), Vec::new());
+		for (i, key) in lemmas {
+			if key.len() == query.len() { &mut rows } else { &mut longer }.push(Row::Lemma(i));
+		}
+		let marks = query.has_marks();
+		let matching = |forms: &[u32]| -> Vec<Row> {
+			forms
+				.iter()
+				.map(|&i| i as usize)
+				.filter(|&i| {
+					!marks || self.dict.synonym(i).is_some_and(|(form, _)| query.is_prefix_of(form))
+				})
+				.map(Row::Form)
+				.collect()
+		};
+		let (whole_forms, longer_forms) = self.forms.starting_with(&query.letters());
+		rows.extend(matching(whole_forms));
+		rows.append(&mut longer);
+		rows.extend(matching(longer_forms));
+		rows
+	}
+
+	/// The lemma or form that `row` lists.
+	pub fn row_word(&self, row: Row) -> &str {
+		match row {
+			Row::Lemma(i) => self.words.get(i).map_or("", String::as_str),
+			Row::Form(i) => self.dict.synonym(i).map_or("", |(form, _)| form),
+		}
+	}
+
+	/// The word index of the lemma that `row` leads to.
+	pub fn row_lemma(&self, row: Row) -> usize {
+		match row {
+			Row::Lemma(i) => i,
+			Row::Form(i) => self.dict.synonym(i).map_or(0, |(_, word)| word),
+		}
+	}
+
+	/// The parsings of a form row; none for a lemma row.
+	pub fn row_parsings(&self, row: Row) -> Vec<String> {
+		if matches!(row, Row::Lemma(_)) {
+			return Vec::new();
+		}
+		self.article_html(self.row_lemma(row))
+			.map(|article| forms::parsings(&article, self.row_word(row)))
+			.unwrap_or_default()
 	}
 
 	pub fn path(&self) -> &Path {
