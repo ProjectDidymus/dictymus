@@ -207,7 +207,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      # Full history and tags: the release notes list commits since the last tag.
+      # Full history and tags: the release notes list commits since the last tag before HEAD.
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
@@ -219,7 +219,7 @@ jobs:
       - name: Generate release notes
         id: notes
         run: |
-          PREV_TAG=$(git describe --tags --abbrev=0 --match '[0-9]*' --match 'v*' 2>/dev/null || echo "")
+          PREV_TAG=$(git describe --tags --abbrev=0 --match '[0-9]*' --match 'v*' HEAD^ 2>/dev/null || echo "")
           if [ -z "$PREV_TAG" ]; then
             COMMITS=$(git log --abbrev=7 --pretty=format:"- %h %s" -20 HEAD)
           else
